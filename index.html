@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Accounting FC FIFA League 2026/27: live standings, fixtures and results.">
+<meta name="theme-color" content="#0A1116">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Accounting FC · FIFA League (2026/27)">
+<meta property="og:description" content="Live standings, fixtures and results.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BD%3C/text%3E%3C/svg%3E">
+<title>Accounting FC · FIFA League (2026/27)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="crest" viewBox="0 0 120 140"><path d="M60 14 108 28v46c0 30-22 52-48 62C34 126 12 104 12 74V28z" fill="#0b0f12" stroke="#22C55E" stroke-width="5"/><path d="m36 22 4-15 10 10 10-14 10 14 10-10 4 15z" fill="#F5C542" stroke="#b8860b" stroke-width="1"/><rect x="14" y="48" width="92" height="17" fill="#0b0f12" stroke="#22C55E" stroke-width="2"/><text x="60" y="61" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="12" fill="#fff" letter-spacing=".5">ACCOUNTING FC</text><circle cx="60" cy="95" r="24" fill="#fff" stroke="#222" stroke-width="2"/><path d="M60 86l8.6 6.2-3.3 10.1H54.7l-3.3-10.1z" fill="#111"/><path d="M60 86V73M68.6 92.2 80 88M65.3 102.3 73 114M54.7 102.3 47 114M51.4 92.2 40 88" stroke="#222" stroke-width="1.6" fill="none"/></symbol>
+<symbol id="pad" viewBox="0 0 200 120"><path d="M50 30C70 16 130 16 150 30c25 10 45 55 35 75-7 13-25 7-35-10-8-13-22-17-50-17s-42 4-50 17c-10 17-28 23-35 10C5 85 25 40 50 30z" fill="#16222a" stroke="#34D399" stroke-opacity=".5" stroke-width="2"/><path d="M50 40v22M39 51h22" stroke="#34D399" stroke-opacity=".6" stroke-width="7" stroke-linecap="round"/><g fill="#0A1116" stroke="#34D399" stroke-opacity=".5"><circle cx="82" cy="68" r="10"/><circle cx="118" cy="68" r="10"/><circle cx="150" cy="38" r="5"/><circle cx="163" cy="50" r="5"/><circle cx="150" cy="62" r="5"/><circle cx="137" cy="50" r="5"/></g></symbol>
+</svg>
+
+<header class="hero"><div class="wrap">
+<svg class="crest" viewBox="0 0 120 140" role="img" aria-label="Accounting FC crest"><use href="#crest"/></svg>
+<div><h1>Accounting FC</h1><p class="sub">FIFA League (2026/27)</p></div>
+<svg class="pad" viewBox="0 0 200 120" aria-hidden="true"><use href="#pad"/></svg>
+</div></header>
+
+<nav aria-label="Main"><div class="wrap">
+<button data-go="home"><i data-ic="home"></i>Home</button>
+<button data-go="standings"><i data-ic="bars"></i>Standings</button>
+<button data-go="fixtures"><i data-ic="cal"></i>Fixtures</button>
+<button data-go="results"><i data-ic="trophy"></i>Results</button>
+<button data-go="players"><i data-ic="users"></i>Players</button>
+<button data-go="about"><i data-ic="info"></i>About</button>
+</div></nav>
+
+<div class="strip"><div class="wrap">
+<div class="si"><i data-ic="pin"></i><div><small>Venue</small><span>Jaja’s Complex Game House</span></div></div>
+<div class="si"><i data-ic="coin"></i><div><small>Match Fee</small><span>₦250 per player/game</span></div></div>
+<div class="si"><i data-ic="trophy"></i><div><small>Points</small><span>3 Win / 1 Draw / 0 Loss</span></div></div>
+<div class="si"><i data-ic="ticket"></i><div><small>Entry</small><span>Free</span></div></div>
+</div></div>
+
+<main class="wrap"><div class="grid" id="grid">
+<div class="col" id="colL">
+<section class="panel" data-v="home standings" id="standings">
+<div class="ph"><i data-ic="trophy"></i><h2>League Standings</h2><span class="badge">Season 2026/27</span></div>
+<div class="scroll"><table><thead><tr><th>Pos</th><th class="l">Player</th><th>P</th><th>W</th><th>D</th><th>L</th><th class="x">GF</th><th class="x">GA</th><th>GD</th><th>Pts</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+<section class="panel" data-v="home players" id="players">
+<div class="ph"><i data-ic="users"></i><h2>Registered Players (<span id="pc"></span>)</h2></div>
+<div class="plist" id="pl"></div>
+</section>
+<section class="panel" data-v="about">
+<div class="ph"><i data-ic="info"></i><h2>About the League</h2></div>
+<ul class="about">
+<li><b>Venue:</b> Jaja’s Complex Game House.</li>
+<li><b>Match fee:</b> ₦250 per player per game. Entry to the league is free.</li>
+<li><b>Points:</b> 3 for a win, 1 for a draw, 0 for a loss.</li>
+<li><b>Table order:</b> points, then goal difference, then goals scored.</li>
+<li><b>Results:</b> posted by the organiser after each match.</li>
+</ul>
+</section>
+</div>
+
+<div class="col" id="colR">
+<section class="panel" data-v="home fixtures">
+<div class="ph"><i data-ic="cal"></i><h2>Next Fixture</h2></div>
+<div class="fx"><div class="md" id="md"></div>
+<div class="vs"><div id="fxh"></div><b>VS</b><div id="fxa"></div></div>
+<div class="ko"><i data-ic="clock"></i><span id="kot"></span></div></div>
+</section>
+<section class="panel" data-v="home results">
+<div class="ph"><i data-ic="list"></i><h2>Latest Results</h2></div>
+<div id="rl"></div>
+<a class="link" id="vall" href="#results" data-go="results">View All Results →</a>
+</section>
+<section class="panel" data-v="home standings fixtures results players about">
+<div class="ph"><i data-ic="gear"></i><h2>Organiser Mode</h2><span class="tl" id="tlt">OFF</span><button class="tgl" id="tg" role="switch" aria-checked="false" aria-label="Organiser mode"></button></div>
+<p class="hint" id="oh">Organiser controls are hidden. Switch ON to post results and manage fixtures.</p>
+<form class="ob" id="login" hidden>
+<div class="lbl">Organiser sign in</div>
+<input id="em" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Username" aria-label="Username" required>
+<input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+<button class="btn p" type="submit">Sign In</button>
+<p class="hint" id="lmsg" style="padding:0"></p>
+</form>
+<div class="ob" id="ob" hidden>
+<div class="lbl">Post a result</div>
+<div class="row2"><select id="hp" aria-label="Home player"></select><select id="ap" aria-label="Away player"></select></div>
+<div class="sc"><input id="hs" type="number" min="0" max="99" inputmode="numeric" placeholder="0" aria-label="Home score">–<input id="as" type="number" min="0" max="99" inputmode="numeric" placeholder="0" aria-label="Away score"></div>
+<button class="btn p" id="post"><i data-ic="send"></i>Post Result</button>
+<button class="u" id="undo">Undo Last Match</button>
+<hr class="sep">
+<div class="lbl">Next fixture</div>
+<div class="row2"><select id="fh" aria-label="Fixture home"></select><select id="fa" aria-label="Fixture away"></select></div>
+<div class="row2"><input id="ko" type="text" maxlength="60" placeholder="Kick-off (e.g. Sat 4pm)" aria-label="Kick-off time"><input id="mdn" type="number" min="1" max="99" value="1" aria-label="Matchday number"></div>
+<button class="btn o" id="setfx">Set Next Fixture</button>
+<hr class="sep">
+<button class="btn o" id="wa"><i data-ic="copy"></i>Copy Standings for WhatsApp</button>
+<button class="u" id="out" type="button">Sign out</button>
+</div>
+</section>
+</div>
+</div></main>
+
+<footer><div class="wrap">
+<div class="fb"><svg class="crest" viewBox="0 0 120 140" aria-hidden="true"><use href="#crest"/></svg><div><b>Accounting FC</b><span>FIFA League (2026/27)</span></div></div>
+<div class="fl"><a href="#home" data-go="home">Home</a><a href="#standings" data-go="standings">Standings</a><a href="#fixtures" data-go="fixtures">Fixtures</a><a href="#results" data-go="results">Results</a><a href="#players" data-go="players">Players</a><a href="#about" data-go="about">About</a></div>
+<div class="stripes" aria-hidden="true"></div>
+</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0"></script>
+<script src="script.js"></script>
+</body>
+</html>
