@@ -13,27 +13,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/style.css">
 </head>
-<script>
-(function(){
-  var out=['url: '+location.href,'sheets: '+document.styleSheets.length];
-  fetch('style.css',{cache:'no-store'}).then(function(r){
-    out.push('css status: '+r.status);
-    out.push('css type: '+r.headers.get('content-type'));
-    return r.text();
-  }).then(function(t){
-    out.push('css bytes: '+t.length);
-    out.push('starts: '+t.slice(0,30));
-  }).catch(function(e){out.push('err: '+e);})
-  .finally(function(){
-    var d=document.createElement('pre');
-    d.style.cssText='position:fixed;bottom:0;left:0;right:0;background:#000;color:#0f0;font:11px monospace;z-index:99999;padding:6px;margin:0;white-space:pre-wrap';
-    d.textContent=out.join('\n');
-    document.body.appendChild(d);
-  });
-})();
-</script>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="crest" viewBox="0 0 120 140"><path d="M60 14 108 28v46c0 30-22 52-48 62C34 126 12 104 12 74V28z" fill="#0b0f12" stroke="#22C55E" stroke-width="5"/><path d="m36 22 4-15 10 10 10-14 10 14 10-10 4 15z" fill="#F5C542" stroke="#b8860b" stroke-width="1"/><rect x="14" y="48" width="92" height="17" fill="#0b0f12" stroke="#22C55E" stroke-width="2"/><text x="60" y="61" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="700" font-size="12" fill="#fff" letter-spacing=".5">ACCOUNTING FC</text><circle cx="60" cy="95" r="24" fill="#fff" stroke="#222" stroke-width="2"/><path d="M60 86l8.6 6.2-3.3 10.1H54.7l-3.3-10.1z" fill="#111"/><path d="M60 86V73M68.6 92.2 80 88M65.3 102.3 73 114M54.7 102.3 47 114M51.4 92.2 40 88" stroke="#222" stroke-width="1.6" fill="none"/></symbol>
@@ -133,6 +114,6 @@
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0"></script>
-<script src="script.js"></script>
+<script src="/script.js"></script>
 </body>
 </html>
