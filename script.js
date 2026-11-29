@@ -11,7 +11,8 @@ $$('[data-ic]').forEach(e=>e.innerHTML='<svg viewBox="0 0 24 24" fill="none" str
 
 // ===== state =====
 let NAMES=[],ID={},NM={},lastKey='',first=true,isOrg=false,seq=0;
-let S={matches:[],fixture:{h:'',a:'',ko:'',md:1}};
+let S={matches:[],fixtures:[]},selFix=null;
+const orgOn=()=>isOrg&&$('#tg').getAttribute('aria-checked')==='true';
 const ini=n=>{const w=n.split(/[\s_.-]+/).filter(Boolean);return(w.length>1?w[0][0]+w[1][0]:n.replace(/[^A-Za-z0-9]/g,'').slice(0,2)).toUpperCase()};
 const col=n=>'hsl('+(NAMES.indexOf(n)*47%360)+' 55% 34%)';
 const mono=n=>{const s=el('span','mono',ini(n));s.style.background=col(n);return s};
@@ -31,9 +32,14 @@ const c=el('td','l'),p=el('div','pl');p.append(mono(r.n),el('span',null,r.n));c.
 [r.p,r.w,r.d,r.l,r.gf,r.ga,sg(r.gd)].forEach((v,i)=>tr.append(el('td',i===4||i===5?'x':null,v)));
 tr.append(el('td','pts',r.pts));tb.append(tr)})}
 function renderPlayers(){$('#pc').textContent=NAMES.length;const b=$('#pl');b.textContent='';b.style.setProperty('--rows',Math.ceil(NAMES.length/3));NAMES.forEach((n,i)=>{const d=el('div');d.append(el('b',null,'#'+String(i+1).padStart(2,'0')),el('span',null,n));b.append(d)})}
-function renderFix(){const f=S.fixture;$('#md').textContent='Matchday '+f.md;
-const side=(id,n)=>{const d=$(id);d.textContent='';d.append(shield(n?ini(n):'?'),el('span',null,n||'TBD'))};
-side('#fxh',f.h);side('#fxa',f.a);$('#kot').textContent='Kick-off: '+(f.ko||'TBC')}
+function renderFix(){const box=$('#fxl'),all=view==='fixtures',org=orgOn();box.textContent='';
+const fx=S.fixtures.filter(f=>!f.played);if(!fx.length){box.append(el('p','empty','No fixtures posted yet'));return}
+if(org)box.append(el('p','hint','Tap a fixture to enter its result'));
+const mds=[...new Set(fx.map(f=>f.md))].sort((a,b)=>a-b);
+(all?mds:mds.slice(0,1)).forEach(md=>{const L=fx.filter(f=>f.md===md),ko=L.find(f=>f.ko);
+box.append(el('div','md','Matchday '+md+(ko?' · '+ko.ko:'')));
+L.forEach(f=>{const r=el('div','res'+(org?' clk':'')+(org&&f.id===selFix?' sel':''));r.append(el('span','rh',f.h),el('span','pill vsp','VS'),el('span',null,f.a));
+if(org){r.dataset.fid=f.id;r.tabIndex=0;r.setAttribute('role','button')}box.append(r)})})}
 function renderResults(){const box=$('#rl'),all=view==='results',ms=S.matches.slice().reverse();box.textContent='';
 if(!ms.length)box.append(el('p','empty','No matches played yet'));
 (all?ms:ms.slice(0,5)).forEach(m=>{const r=el('div','res');r.append(el('span','rh',m.h),el('span','pill',m.hs+' - '+m.as),el('span',null,m.a));box.append(r)});
@@ -46,33 +52,32 @@ const VIEWS=['home','standings','fixtures','results','players','about'];let view
 function setView(v){view=VIEWS.includes(v)?v:'home';
 $$('[data-v]').forEach(e=>e.hidden=!e.dataset.v.split(' ').includes(view));
 $$('nav button').forEach(b=>{const on=b.dataset.go===view;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
-const L=$('#colL'),show=[...L.children].some(c=>!c.hidden);L.hidden=!show;$('#grid').classList.toggle('one',!show);renderResults()}
+const L=$('#colL'),show=[...L.children].some(c=>!c.hidden);L.hidden=!show;$('#grid').classList.toggle('one',!show);renderResults();renderFix()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;e.preventDefault();const v=b.dataset.go;if(location.hash!=='#'+v)location.hash=v;else setView(v);scrollTo({top:0,behavior:'smooth'})});
 addEventListener('hashchange',()=>setView(location.hash.slice(1)));
 
 // ===== load from Supabase =====
-function fillSelects(){[['hp','Home Player'],['ap','Away Player'],['fh','Home Player'],['fa','Away Player']].forEach(([id,ph])=>{const s=$('#'+id);s.textContent='';s.append(new Option(ph,''));NAMES.forEach(n=>s.append(new Option(n,n)))})}
+function fillSelects(){[['hp','Home Player'],['ap','Away Player']].forEach(([id,ph])=>{const s=$('#'+id);s.textContent='';s.append(new Option(ph,''));NAMES.forEach(n=>s.append(new Option(n,n)))})}
 function lock(a,b){a=$(a);b=$(b);const f=()=>{[...b.options].forEach(o=>o.disabled=!!o.value&&o.value===a.value);[...a.options].forEach(o=>o.disabled=!!o.value&&o.value===b.value)};a.onchange=b.onchange=f;return f}
-const lockM=lock('#hp','#ap'),lockF=lock('#fh','#fa');
-const syncFix=()=>{$('#fh').value=S.fixture.h;$('#fa').value=S.fixture.a;$('#ko').value=S.fixture.ko;$('#mdn').value=S.fixture.md;lockF()};
+const lockM=lock('#hp','#ap');
 async function load(){const my=++seq;
 const [p,m,f]=await Promise.all([
 sb.from('players').select('id,gamer_tag'),
 sb.from('matches').select('id,home_id,away_id,home_score,away_score').order('created_at').order('id'),
-sb.from('fixture').select('home_id,away_id,kickoff,matchday').eq('id',1).maybeSingle()]);
+sb.from('fixtures').select('id,matchday,home_id,away_id,kickoff,played').order('matchday').order('id')]);
 if(my!==seq)return;
 if(p.error||m.error||f.error){fail(p.error||m.error||f.error,'Could not load league data');if(first)showStatus('Can’t reach the league server. Please try again shortly.');return}
 NAMES=p.data.map(r=>r.gamer_tag).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:'base',numeric:true}));
 ID={};NM={};p.data.forEach(r=>{ID[r.gamer_tag]=r.id;NM[r.id]=r.gamer_tag});
 S.matches=m.data.map(r=>({id:r.id,h:NM[r.home_id],a:NM[r.away_id],hs:r.home_score,as:r.away_score})).filter(x=>x.h&&x.a);
-const fx=f.data||{};S.fixture={h:NM[fx.home_id]||'',a:NM[fx.away_id]||'',ko:fx.kickoff||'',md:fx.matchday||1};
-const key=NAMES.join('|');if(key!==lastKey){lastKey=key;fillSelects();renderPlayers();lockM();lockF();syncFix()}
-renderAll();if(first){first=false;syncFix()}}
+S.fixtures=f.data.map(r=>({id:r.id,md:r.matchday,h:NM[r.home_id],a:NM[r.away_id],ko:r.kickoff||'',played:r.played})).filter(x=>x.h&&x.a);
+const key=NAMES.join('|');if(key!==lastKey){lastKey=key;fillSelects();renderPlayers();lockM()}
+renderAll();first=false}
 let lt;const reload=()=>{clearTimeout(lt);lt=setTimeout(load,150)};
 
 // ===== organiser auth =====
 function renderOrg(){const on=$('#tg').getAttribute('aria-checked')==='true';
-$('#oh').hidden=on;$('#login').hidden=!on||isOrg;$('#ob').hidden=!on||!isOrg;$('#tlt').textContent=on?'ON':'OFF'}
+$('#oh').hidden=on;$('#login').hidden=!on||isOrg;$('#ob').hidden=!on||!isOrg;$('#tlt').textContent=on?'ON':'OFF';renderFix()}
 async function checkOrg(){const {data:{session}}=await sb.auth.getSession();isOrg=false;$('#lmsg').textContent='';
 if(session){const r=await sb.from('organisers').select('user_id').eq('user_id',session.user.id).maybeSingle();isOrg=!!r.data;if(!isOrg)$('#lmsg').textContent='Signed in, but this account isn’t an organiser.'}
 renderOrg()}
@@ -88,23 +93,48 @@ if(!h||!a)return toast('Pick both players');if(h===a)return toast('A player can�
 const hs=Number(x),as=Number(y);if(x===''||y===''||!Number.isInteger(hs)||!Number.isInteger(as)||hs<0||as<0||hs>99||as>99)return toast('Enter valid scores (0–99)');
 const ins=await sb.from('matches').insert({home_id:ID[h],away_id:ID[a],home_score:hs,away_score:as});
 if(ins.error)return fail(ins.error,'Post failed');
-const f=S.fixture;if((f.h===h&&f.a===a)||(f.h===a&&f.a===h)){const r=await sb.from('fixture').update({home_id:null,away_id:null,kickoff:null,matchday:Math.min(99,f.md+1)}).eq('id',1);if(r.error)console.error(r.error)}
-await load();syncFix();$('#hs').value=$('#as').value='';$('#hp').value=$('#ap').value='';lockM();toast('Result posted: '+h+' '+hs+' - '+as+' '+a)};
+const fx=S.fixtures.find(f=>!f.played&&((f.h===h&&f.a===a)||(f.h===a&&f.a===h)));if(fx){const r=await sb.from('fixtures').update({played:true}).eq('id',fx.id);if(r.error)console.error(r.error)}
+selFix=null;await load();$('#hs').value=$('#as').value='';$('#hp').value=$('#ap').value='';lockM();toast('Result posted: '+h+' '+hs+' - '+as+' '+a)};
 $('#undo').onclick=async()=>{const m=S.matches[S.matches.length-1];if(!m)return toast('Nothing to undo');
 const r=await sb.from('matches').delete().eq('id',m.id).select();if(r.error)return fail(r.error,'Undo failed');if(!r.data.length)return toast('Not allowed');
+const fx=S.fixtures.slice().reverse().find(f=>f.played&&((f.h===m.h&&f.a===m.a)||(f.h===m.a&&f.a===m.h)));if(fx){const u=await sb.from('fixtures').update({played:false}).eq('id',fx.id);if(u.error)console.error(u.error)}
 await load();toast('Removed: '+m.h+' '+m.hs+' - '+m.as+' '+m.a)};
-$('#setfx').onclick=async()=>{const h=$('#fh').value,a=$('#fa').value;if(!h!==!a)return toast('Pick both players, or neither to reset');
-const r=await sb.from('fixture').update({home_id:ID[h]||null,away_id:ID[a]||null,kickoff:$('#ko').value.trim().slice(0,60)||null,matchday:Math.min(99,Math.max(1,parseInt($('#mdn').value)||1))}).eq('id',1).select();
-if(r.error)return fail(r.error,'Update failed');if(!r.data.length)return toast('Not allowed');await load();syncFix();toast('Next fixture updated')};
+const pickFix=r=>{const f=S.fixtures.find(x=>String(x.id)===r.dataset.fid);if(!f)return;selFix=f.id;
+$('#hp').value=f.h;$('#ap').value=f.a;lockM();$('#hs').value=$('#as').value='';renderFix();
+const i=$('#hs');i.scrollIntoView({behavior:'smooth',block:'center'});i.focus({preventScroll:true});toast(f.h+' vs '+f.a+': enter the score')};
+$('#fxl').addEventListener('click',e=>{const r=e.target.closest('.res[data-fid]');if(r&&orgOn())pickFix(r)});
+$('#fxl').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const r=e.target.closest('.res[data-fid]');if(r&&orgOn()){e.preventDefault();pickFix(r)}});
+$('#pubmd').onclick=async()=>{const msg=$('#bmsg');msg.textContent='';
+const md=parseInt($('#bmd').value),ko=$('#bko').value.trim().slice(0,60)||null;
+if(!(md>=1&&md<=99))return toast('Matchday must be 1–99');
+const lines=$('#bulk').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length)return toast('Enter at least one fixture');
+const low={};NAMES.forEach(n=>low[n.toLowerCase()]=n);
+const rows=[],seen=new Set(),errs=[];
+lines.forEach((ln,i)=>{const L='Line '+(i+1)+': ',p=ln.split(/\s+(?:vs?\.?|-|–|—)\s+/i);
+if(p.length!==2)return errs.push(L+'use "Home vs Away"');
+const h=low[p[0].trim().toLowerCase()],a=low[p[1].trim().toLowerCase()];
+if(!h||!a)return errs.push(L+'unknown player "'+(!h?p[0]:p[1]).trim()+'"');
+if(h===a)return errs.push(L+'same player twice');
+const dup=[h,a].find(n=>seen.has(n));if(dup)return errs.push(L+dup+' already plays this matchday');
+seen.add(h);seen.add(a);rows.push({matchday:md,home_id:ID[h],away_id:ID[a],kickoff:ko})});
+if(errs.length){msg.textContent=errs.join('\n');return toast('Fix '+errs.length+' line(s) first')}
+const del=await sb.from('fixtures').delete().eq('matchday',md).eq('played',false);if(del.error)return fail(del.error,'Publish failed');
+const ins=await sb.from('fixtures').insert(rows);if(ins.error)return fail(ins.error,'Publish failed');
+$('#bulk').value='';await load();toast('Matchday '+md+' published ('+rows.length+' fixtures)')};
+const copyText=(txt,msg)=>{const done=()=>toast(msg);
+const fb=()=>{const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();ok?done():toast('Copy failed. Select the table manually')};
+navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(done,fb):fb()};
 $('#wa').onclick=()=>{const rows=table(),n=S.matches.length,pad=(s,l)=>String(s).padEnd(l),w=Math.max(6,...rows.map(r=>r.n.length));
 const lines=['#  '+pad('PLAYER',w)+' P  W  D  L  GD  PTS'].concat(rows.map((r,i)=>pad(i+1,2)+' '+pad(r.n,w)+' '+pad(r.p,2)+' '+pad(r.w,2)+' '+pad(r.d,2)+' '+pad(r.l,2)+' '+pad(sg(r.gd),3)+' '+r.pts));
 const txt='*ACCOUNTING FC · FIFA LEAGUE (2026/27)*\n_Standings after '+n+(n===1?' match':' matches')+'_\n\n```'+lines.join('\n')+'```';
-const done=()=>toast('Standings copied. Paste in WhatsApp');
-const fb=()=>{const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();ok?done():toast('Copy failed. Select the table manually')};
-navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(txt).then(done,fb):fb()};
+copyText(txt,'Standings copied. Paste in WhatsApp')};
+
+$('#wamd').onclick=()=>{const fx=S.fixtures.filter(f=>!f.played);if(!fx.length)return toast('No fixtures to copy');
+const md=Math.min(...fx.map(f=>f.md)),L=fx.filter(f=>f.md===md),ko=L.find(f=>f.ko);
+copyText('*ACCOUNTING FC · MATCHDAY '+md+'*'+(ko?'\n_'+ko.ko+'_':'')+'\n\n'+L.map((f,i)=>(i+1)+'. '+f.h+' vs '+f.a).join('\n'),'Matchday copied. Paste in WhatsApp')};
 
 // ===== init =====
 setView(location.hash.slice(1));renderAll();
 if(!CONFIGURED)toast('Add your Supabase URL and key in script.js');
 else{showStatus('Loading standings…');load();checkOrg();
-sb.channel('league').on('postgres_changes',{event:'*',schema:'public',table:'matches'},reload).on('postgres_changes',{event:'*',schema:'public',table:'fixture'},reload).on('postgres_changes',{event:'*',schema:'public',table:'players'},reload).subscribe()}
+sb.channel('league').on('postgres_changes',{event:'*',schema:'public',table:'matches'},reload).on('postgres_changes',{event:'*',schema:'public',table:'fixtures'},reload).on('postgres_changes',{event:'*',schema:'public',table:'players'},reload).subscribe()}

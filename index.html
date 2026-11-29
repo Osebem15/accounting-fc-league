@@ -67,10 +67,8 @@
 
 <div class="col" id="colR">
 <section class="panel" data-v="home fixtures">
-<div class="ph"><i data-ic="cal"></i><h2>Next Fixture</h2></div>
-<div class="fx"><div class="md" id="md"></div>
-<div class="vs"><div id="fxh"></div><b>VS</b><div id="fxa"></div></div>
-<div class="ko"><i data-ic="clock"></i><span id="kot"></span></div></div>
+<div class="ph"><i data-ic="cal"></i><h2>Fixtures</h2></div>
+<div id="fxl"></div>
 </section>
 <section class="panel" data-v="home results">
 <div class="ph"><i data-ic="list"></i><h2>Latest Results</h2></div>
@@ -94,10 +92,12 @@
 <button class="btn p" id="post"><i data-ic="send"></i>Post Result</button>
 <button class="u" id="undo">Undo Last Match</button>
 <hr class="sep">
-<div class="lbl">Next fixture</div>
-<div class="row2"><select id="fh" aria-label="Fixture home"></select><select id="fa" aria-label="Fixture away"></select></div>
-<div class="row2"><input id="ko" type="text" maxlength="60" placeholder="Kick-off (e.g. Sat 4pm)" aria-label="Kick-off time"><input id="mdn" type="number" min="1" max="99" value="1" aria-label="Matchday number"></div>
-<button class="btn o" id="setfx">Set Next Fixture</button>
+<div class="lbl">Post a matchday</div>
+<textarea id="bulk" rows="6" placeholder="One fixture per line:&#10;Beyo vs Monaco&#10;Dudu vs Chuks" aria-label="Matchday fixtures, one per line" autocapitalize="none" spellcheck="false"></textarea>
+<div class="row2"><input id="bmd" type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="Matchday number"><input id="bko" type="text" maxlength="60" placeholder="Kick-off (e.g. Sat 4pm)" aria-label="Kick-off time"></div>
+<p class="hint" id="bmsg" style="padding:0;white-space:pre-line"></p>
+<button class="btn o" id="pubmd">Publish Matchday</button>
+<button class="btn o" id="wamd"><i data-ic="copy"></i>Copy Matchday for WhatsApp</button>
 <hr class="sep">
 <button class="btn o" id="wa"><i data-ic="copy"></i>Copy Standings for WhatsApp</button>
 <button class="u" id="out" type="button">Sign out</button>
